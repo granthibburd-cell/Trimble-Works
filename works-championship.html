@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Works Championship</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg-primary: #ffffff;
+    --bg-secondary: #f5f5f2;
+    --bg-tertiary: #eeece7;
+    --bg-info: #e6f1fb;
+    --bg-success: #eaf3de;
+    --bg-warning: #faeeda;
+    --bg-danger: #fcebeb;
+    --text-primary: #1a1a18;
+    --text-secondary: #5f5e5a;
+    --text-tertiary: #888780;
+    --text-info: #185fa5;
+    --text-success: #3b6d11;
+    --text-warning: #854f0b;
+    --text-danger: #a32d2d;
+    --border: rgba(0,0,0,0.12);
+    --border-md: rgba(0,0,0,0.22);
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg-primary: #1e1e1c;
+      --bg-secondary: #2a2a27;
+      --bg-tertiary: #242421;
+      --bg-info: #0c447c;
+      --bg-success: #27500a;
+      --bg-warning: #633806;
+      --bg-danger: #791f1f;
+      --text-primary: #f0ede6;
+      --text-secondary: #a8a69f;
+      --text-tertiary: #6e6d68;
+      --text-info: #85b7eb;
+      --text-success: #97c459;
+      --text-warning: #ef9f27;
+      --text-danger: #f09595;
+      --border: rgba(255,255,255,0.10);
+      --border-md: rgba(255,255,255,0.20);
+    }
+  }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+    min-height: 100vh;
+    padding: 2rem 1rem;
+  }
+
+  #app {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  input[type="text"],
+  input[type="number"] {
+    background: var(--bg-primary);
+    border: 0.5px solid var(--border-md);
+    border-radius: var(--radius-md);
+    color: var(--text-primary);
+    font-family: var(--font);
+    font-size: 14px;
+    padding: 7px 10px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  input[type="text"]:focus,
+  input[type="number"]:focus { border-color: var(--text-info); box-shadow: 0 0 0 2px rgba(24,95,165,0.15); }
+  input[type="text"]::placeholder { color: var(--text-tertiary); }
+  input[type="checkbox"] { accent-color: var(--text-info); width: 15px; height: 15px; cursor: pointer; }
+
+  button {
+    background: transparent;
+    border: 0.5px solid var(--border-md);
+    border-radius: var(--radius-md);
+    color: var(--text-primary);
+    cursor: pointer;
+    font-family: var(--font);
+    font-size: 13px;
+    padding: 7px 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: background 0.12s;
+  }
+  button:hover { background: var(--bg-secondary); }
+  button:active { transform: scale(0.98); }
+
+  .card {
+    background: var(--bg-primary);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  .metric {
+    background: var(--bg-secondary);
+    border-radius: var(--radius-md);
+    padding: 1rem;
+  }
+  .metric-label { font-size: 13px; color: var(--text-secondary); margin-bottom: 5px; }
+  .metric-value { font-size: 24px; font-weight: 500; }
+  .divider { border: none; border-top: 0.5px solid var(--border); }
+  .rep-row { display: flex; align-items: center; gap: 12px; padding: 12px 16px; cursor: pointer; transition: background 0.1s; }
+  .rep-row:hover { background: var(--bg-secondary); }
+  .rep-row.selected { background: var(--bg-secondary); }
+  .avatar { border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 500; flex-shrink: 0; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div style="text-align:center;padding:0 0 1.5rem;">
+    <div style="font-size:11px;letter-spacing:0.08em;color:var(--text-secondary);margin-bottom:8px;">Trimble Works rollout · season 1</div>
+    <div style="font-size:26px;font-weight:500;margin-bottom:12px;">Works Championship</div>
+    <div id="leader-badge" style="display:inline-flex;align-items:center;gap:7px;background:var(--bg-secondary);border-radius:20px;padding:7px 18px;font-size:13px;color:var(--text-secondary);">
+      <i class="ti ti-trophy" aria-hidden="true" style="font-size:16px;"></i>
+      <span id="leader-text">No points yet</span>
+    </div>
+  </div>
+
+  <div id="tw-podium" style="margin-bottom:1.5rem;"></div>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:1.5rem;">
+    <div class="metric"><div class="metric-label">Conversions</div><div class="metric-value" id="stat-conv">0</div></div>
+    <div class="metric"><div class="metric-label">System sales</div><div class="metric-value" id="stat-sales">$0</div></div>
+    <div class="metric"><div class="metric-label">Accounts proposed</div><div class="metric-value" id="stat-prop">0 / 80</div></div>
+  </div>
+
+  <div class="card" style="margin-bottom:1.5rem;">
+    <div style="padding:11px 16px;border-bottom:0.5px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-size:13px;font-weight:500;">Full standings</span>
+      <span style="font-size:11px;color:var(--text-secondary);">150 pts/conversion · 2 pts/$1k sales (capped 500)</span>
+    </div>
+    <div id="tw-leaderboard"></div>
+  </div>
+
+  <div id="tw-panel"></div>
+
+</div>
+<script>
+(function(){
+  const REPS=['Ian','Joe','Mark','Jason','Michael','Matt','Peter','Dave'];
+  const REP_BG=['#e6f1fb','#eaf3de','#fcebeb','#e6f1fb','#eaf3de','#fcebeb','#e6f1fb','#eaf3de'];
+  const REP_TC=['#185fa5','#3b6d11','#a32d2d','#185fa5','#3b6d11','#a32d2d','#185fa5','#3b6d11'];
+  const KEY='tw-champ-standalone-v1';
+  const CONV_PTS=150,SALES_PER_K=2,SALES_CAP=500,MAX_PTS=2000;
+  let state={reps:{},sel:null};
+
+  REPS.forEach(n=>{state.reps[n]={accounts:Array.from({length:10},()=>({name:'',converted:false})),sales:0};});
+
+  const sPts=r=>Math.min(Math.floor((r.sales||0)/1000)*SALES_PER_K,SALES_CAP);
+  const cPts=r=>cCount(r)*CONV_PTS;
+  const pts=r=>cPts(r)+sPts(r);
+  const cCount=r=>r.accounts.filter(a=>a.name.trim()&&a.converted).length;
+  const pCount=r=>r.accounts.filter(a=>a.name.trim()).length;
+
+  function ranked(){
+    return REPS.map(n=>({n,r:state.reps[n]})).sort((a,b)=>{const d=pts(b.r)-pts(a.r);return d||a.n.localeCompare(b.n);});
+  }
+
+  function avatar(name,size){
+    size=size||40;
+    const i=REPS.indexOf(name);
+    const bg=REP_BG[i]||'#f5f5f2',tc=REP_TC[i]||'#5f5e5a',fs=Math.round(size*0.33);
+    return '<div class="avatar" style="width:'+size+'px;height:'+size+'px;background:'+bg+';color:'+tc+';font-size:'+fs+'px;">'+name.slice(0,2).toUpperCase()+'</div>';
+  }
+
+  function load(){
+    try{
+      const saved=JSON.parse(localStorage.getItem(KEY)||'null');
+      if(saved&&saved.reps) REPS.forEach(n=>{
+        if(saved.reps[n]){state.reps[n]=saved.reps[n];while(state.reps[n].accounts.length<10)state.reps[n].accounts.push({name:'',converted:false});}
+      });
+    }catch(e){}
+    renderAll();
+  }
+
+  function save(){try{localStorage.setItem(KEY,JSON.stringify({reps:state.reps}));}catch(e){}}
+
+  function updateStats(){
+    const tc=REPS.reduce((s,n)=>s+cCount(state.reps[n]),0);
+    const ts=REPS.reduce((s,n)=>s+(state.reps[n].sales||0),0);
+    const tp=REPS.reduce((s,n)=>s+pCount(state.reps[n]),0);
+    document.getElementById('stat-conv').textContent=tc;
+    document.getElementById('stat-sales').textContent='$'+ts.toLocaleString();
+    document.getElementById('stat-prop').textContent=tp+' / 80';
+  }
+
+  function bindClicks(){
+    document.getElementById('tw-podium').querySelectorAll('[data-rep]').forEach(el=>{
+      el.addEventListener('click',()=>twSel(el.getAttribute('data-rep')));
+    });
+    document.getElementById('tw-leaderboard').querySelectorAll('[data-rep]').forEach(el=>{
+      el.addEventListener('click',()=>twSel(el.getAttribute('data-rep')));
+    });
+  }
+
+  function renderPodium(){
+    const r=ranked();
+    const podBg=[['#faeeda','#854f0b'],['#e6f1fb','#185fa5'],['#eaf3de','#3b6d11']];
+    const heights=[108,76,54],avSizes=[54,46,40];
+
+    function spot(rankIdx){
+      const item=r[rankIdx];
+      const p=item?pts(item.r):0,name=item?item.n:null,hasPoints=p>0;
+      const blockH=heights[rankIdx],avSz=avSizes[rankIdx];
+      const [bc,tc]=podBg[rankIdx];
+      const activeBg=(rankIdx===0&&hasPoints)||rankIdx>0?bc:'var(--bg-secondary)';
+      const activeText=(rankIdx===0&&hasPoints)||rankIdx>0?tc:'var(--text-secondary)';
+      const ptColor=rankIdx===0&&hasPoints?'#854f0b':rankIdx===1?'#185fa5':'#3b6d11';
+      const crownColor=hasPoints&&rankIdx===0?'#854f0b':'var(--text-tertiary)';
+      const crownHtml=rankIdx===0?'<i class="ti ti-crown" aria-hidden="true" style="font-size:18px;color:'+crownColor+';margin-bottom:5px;display:block;text-align:center;"></i>':'<div style="height:23px;"></div>';
+      const avHtml=name?avatar(name,avSz):'<div style="width:'+avSz+'px;height:'+avSz+'px;border-radius:50%;background:var(--bg-secondary);border:0.5px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--text-tertiary);font-size:16px;">?</div>';
+      const dataAttr=name?' data-rep="'+name+'" style="flex:1;display:flex;flex-direction:column;align-items:center;cursor:pointer;"':' style="flex:1;display:flex;flex-direction:column;align-items:center;"';
+
+      return '<div'+dataAttr+'>'+
+        crownHtml+avHtml+
+        '<div style="font-size:'+(rankIdx===0?14:13)+'px;font-weight:500;margin:6px 0 2px;text-align:center;padding:0 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;">'+(name||'—')+'</div>'+
+        '<div style="font-size:'+(rankIdx===0?14:12)+'px;color:'+ptColor+';font-weight:'+(rankIdx===0&&hasPoints?500:400)+';margin-bottom:8px;">'+p+' pts</div>'+
+        '<div style="width:100%;height:'+blockH+'px;background:'+activeBg+';border-radius:4px 4px 0 0;border:0.5px solid var(--border);border-bottom:none;display:flex;align-items:center;justify-content:center;">'+
+        '<span style="font-size:'+[30,22,18][rankIdx]+'px;font-weight:500;color:'+activeText+';">'+(rankIdx+1)+'</span>'+
+        '</div></div>';
+    }
+
+    document.getElementById('tw-podium').innerHTML='<div style="display:flex;align-items:flex-end;gap:6px;">'+spot(1)+spot(0)+spot(2)+'</div>';
+    bindClicks();
+  }
+
+  function renderLeaderboard(){
+    const r=ranked();
+    const ldr=r[0];
+    const lt=document.getElementById('leader-text'),lb=document.getElementById('leader-badge');
+    if(ldr&&pts(ldr.r)>0){
+      lt.textContent=ldr.n+' leads with '+pts(ldr.r)+' pts';
+      lb.style.background='#faeeda';lb.style.color='#854f0b';
+    }else{
+      lt.textContent='No points yet';
+      lb.style.background='var(--bg-secondary)';lb.style.color='var(--text-secondary)';
+    }
+
+    const RANK_ICONS=['ti-crown','ti-medal','ti-award'];
+    const RANK_COLORS=['#854f0b','#185fa5','#3b6d11'];
+
+    const html=r.map((item,i)=>{
+      const p=pts(item.r),c=cCount(item.r),pr=pCount(item.r),sp=sPts(item.r);
+      const barW=Math.round(p/MAX_PTS*100);
+      const isSel=state.sel===item.n,isLdr=i===0&&p>0;
+      const isCapped=sp>=SALES_CAP&&item.r.sales>0;
+      const border=i<r.length-1?'border-bottom:0.5px solid var(--border);':'';
+      const rankEl=i<3?'<i class="ti '+RANK_ICONS[i]+'" aria-hidden="true" style="font-size:15px;color:'+RANK_COLORS[i]+';" ></i>':'<span style="font-size:13px;color:var(--text-secondary);">'+(i+1)+'</span>';
+      const barColor=i===0&&p>0?'#854f0b':i===1?'#185fa5':i===2?'#3b6d11':'var(--border-md)';
+      const capBadge=isCapped?'<span style="font-size:10px;background:#faeeda;color:#854f0b;border-radius:3px;padding:1px 5px;margin-left:5px;">sales cap</span>':'';
+      return '<div data-rep="'+item.n+'" class="rep-row'+(isSel?' selected':'')+'" style="'+border+'">'+
+        '<div style="width:22px;text-align:center;flex-shrink:0;">'+rankEl+'</div>'+
+        avatar(item.n,38)+
+        '<div style="flex:1;min-width:0;">'+
+          '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">'+
+            '<div style="font-weight:500;font-size:14px;">'+item.n+capBadge+'</div>'+
+            '<div style="font-size:17px;font-weight:500;'+(isLdr?'color:#854f0b;':'')+'">'+ p+'<span style="font-size:11px;font-weight:400;color:var(--text-secondary);margin-left:2px;">pts</span></div>'+
+          '</div>'+
+          '<div style="height:5px;background:var(--border);border-radius:3px;overflow:hidden;margin-bottom:5px;">'+
+            '<div style="height:100%;width:'+barW+'%;background:'+barColor+';border-radius:3px;min-width:'+(p>0?4:0)+'px;"></div>'+
+          '</div>'+
+          '<div style="font-size:11px;color:var(--text-secondary);">'+pr+'/10 proposed · '+c+' converted · $'+(item.r.sales||0).toLocaleString()+'</div>'+
+        '</div>'+
+        '<i class="ti ti-chevron-right" aria-hidden="true" style="font-size:15px;color:var(--text-tertiary);flex-shrink:0;"></i>'+
+      '</div>';
+    }).join('');
+    document.getElementById('tw-leaderboard').innerHTML=html;
+    bindClicks();
+  }
+
+  function renderPanel(){
+    const panel=document.getElementById('tw-panel');
+    if(!state.sel){panel.innerHTML='';return;}
+    const rep=state.reps[state.sel];
+    const p=pts(rep),cp=cPts(rep),sp=sPts(rep);
+    const isCapped=sp>=SALES_CAP&&rep.sales>0;
+    const salesRaw=Math.floor((rep.sales||0)/1000)*SALES_PER_K;
+
+    const accRows=rep.accounts.map((acc,i)=>{
+      const safe=acc.name.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+      const has=acc.name.trim()!=='';
+      return '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">'+
+        '<span style="font-size:13px;color:var(--text-tertiary);width:18px;text-align:right;flex-shrink:0;">'+(i+1)+'</span>'+
+        '<input type="text" class="tw-name" data-i="'+i+'" placeholder="Account name..." value="'+safe+'" style="flex:1;" />'+
+        '<label style="display:flex;align-items:center;gap:5px;font-size:13px;flex-shrink:0;cursor:'+(has?'pointer':'not-allowed')+';color:'+(acc.converted&&has?'#3b6d11':'var(--text-secondary)')+';">'+
+          '<input type="checkbox" class="tw-conv" data-i="'+i+'" '+(acc.converted?'checked':'')+' '+(has?'':'disabled')+' />Won'+
+        '</label>'+
+      '</div>';
+    }).join('');
+
+    const capNote=isCapped
+      ?'<div style="font-size:12px;color:#854f0b;margin-top:6px;"><i class="ti ti-info-circle" aria-hidden="true" style="font-size:13px;vertical-align:-1px;margin-right:3px;"></i>Cap reached — '+salesRaw+' pts calculated, 500 awarded</div>'
+      :'<div style="font-size:12px;color:var(--text-secondary);margin-top:6px;">'+(SALES_CAP-sp)+' pts remaining · cap = $250k</div>';
+
+    panel.innerHTML=
+      '<div class="card">'+
+        '<div style="padding:14px 16px;border-bottom:0.5px solid var(--border);display:flex;align-items:center;gap:12px;">'+
+          avatar(state.sel,40)+
+          '<div style="flex:1;"><div style="font-weight:500;font-size:16px;">'+state.sel+'</div><div style="font-size:13px;color:var(--text-secondary);">Manage accounts & sales</div></div>'+
+          '<button id="tw-close-btn">Close <i class="ti ti-x" aria-hidden="true"></i></button>'+
+        '</div>'+
+        '<div style="padding:16px;">'+
+          '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px;">'+
+            '<div class="metric"><div class="metric-label">Conversion pts</div><div class="metric-value" id="pw-c">'+cp+'</div><div style="font-size:11px;color:var(--text-secondary);margin-top:2px;" id="pw-cc">'+cCount(rep)+' × 150</div></div>'+
+            '<div class="metric"><div class="metric-label">Sales pts'+(isCapped?'<span style="font-size:10px;background:#faeeda;color:#854f0b;border-radius:3px;padding:1px 4px;margin-left:4px;">cap</span>':'')+'</div><div class="metric-value" id="pw-s">'+sp+'</div><div style="font-size:11px;color:var(--text-secondary);margin-top:2px;">of 500 max</div></div>'+
+            '<div style="background:#faeeda;border-radius:var(--radius-md);padding:12px;"><div style="font-size:12px;color:#854f0b;margin-bottom:4px;">Total pts</div><div style="font-size:20px;font-weight:500;color:#854f0b;" id="pw-t">'+p+'</div><div style="font-size:11px;color:#854f0b;margin-top:2px;">of 2,000 max</div></div>'+
+          '</div>'+
+          '<div style="font-size:13px;font-weight:500;color:var(--text-secondary);margin-bottom:10px;"><i class="ti ti-building" aria-hidden="true" style="font-size:14px;vertical-align:-2px;margin-right:5px;"></i>Target accounts</div>'+
+          accRows+
+          '<div style="border-top:0.5px solid var(--border);padding-top:14px;margin-top:6px;">'+
+            '<div style="font-size:13px;font-weight:500;color:var(--text-secondary);margin-bottom:10px;"><i class="ti ti-currency-dollar" aria-hidden="true" style="font-size:14px;vertical-align:-2px;margin-right:5px;"></i>Total system sales ($)</div>'+
+            '<div style="display:flex;align-items:center;gap:8px;">'+
+              '<span style="color:var(--text-secondary);font-size:14px;">$</span>'+
+              '<input type="number" id="tw-si" value="'+(rep.sales||0)+'" min="0" step="1000" style="width:150px;" />'+
+              '<span style="font-size:13px;color:var(--text-secondary);" id="pw-sl">= '+sp+' pts</span>'+
+            '</div>'+
+            '<div id="pw-cn">'+capNote+'</div>'+
+          '</div>'+
+        '</div>'+
+      '</div>';
+
+    document.getElementById('tw-close-btn').addEventListener('click',()=>twSel(null));
+
+    document.querySelectorAll('.tw-name').forEach(inp=>{
+      inp.addEventListener('blur',function(){
+        const i=parseInt(this.dataset.i),val=this.value,old=state.reps[state.sel].accounts[i].name;
+        if(val===old)return;
+        state.reps[state.sel].accounts[i].name=val;
+        if(!val.trim()){
+          state.reps[state.sel].accounts[i].converted=false;
+          const cb=document.querySelector('.tw-conv[data-i="'+i+'"]');
+          if(cb){cb.checked=false;cb.disabled=true;cb.parentElement.style.cursor='not-allowed';cb.parentElement.style.color='var(--text-secondary)';}
+        }else if(old.trim()===''){
+          const cb2=document.querySelector('.tw-conv[data-i="'+i+'"]');
+          if(cb2){cb2.disabled=false;cb2.parentElement.style.cursor='pointer';}
+        }
+        save();updateStats();renderLeaderboard();renderPodium();updatePts();
+      });
+    });
+
+    document.querySelectorAll('.tw-conv').forEach(cb=>{
+      cb.addEventListener('change',function(){
+        const i=parseInt(this.dataset.i);
+        state.reps[state.sel].accounts[i].converted=this.checked;
+        this.parentElement.style.color=this.checked?'#3b6d11':'var(--text-secondary)';
+        save();updateStats();renderLeaderboard();renderPodium();updatePts();
+      });
+    });
+
+    document.getElementById('tw-si').addEventListener('change',function(){
+      state.reps[state.sel].sales=Math.max(0,parseInt(this.value)||0);
+      save();updateStats();renderLeaderboard();renderPodium();updatePts();
+    });
+  }
+
+  function updatePts(){
+    if(!state.sel)return;
+    const rep=state.reps[state.sel];
+    const p=pts(rep),cp=cPts(rep),sp=sPts(rep);
+    const isCapped=sp>=SALES_CAP&&rep.sales>0;
+    const salesRaw=Math.floor((rep.sales||0)/1000)*SALES_PER_K;
+    const g=id=>document.getElementById(id);
+    if(g('pw-c'))g('pw-c').textContent=cp;
+    if(g('pw-cc'))g('pw-cc').textContent=cCount(rep)+' × 150';
+    if(g('pw-s'))g('pw-s').textContent=sp;
+    if(g('pw-t'))g('pw-t').textContent=p;
+    if(g('pw-sl'))g('pw-sl').textContent='= '+sp+' pts';
+    if(g('pw-cn'))g('pw-cn').innerHTML=isCapped
+      ?'<div style="font-size:12px;color:#854f0b;margin-top:6px;"><i class="ti ti-info-circle" aria-hidden="true" style="font-size:13px;vertical-align:-1px;margin-right:3px;"></i>Cap reached — '+salesRaw+' pts calculated, 500 awarded</div>'
+      :'<div style="font-size:12px;color:var(--text-secondary);margin-top:6px;">'+(SALES_CAP-sp)+' pts remaining · cap = $250k</div>';
+  }
+
+  function twSel(name){
+    state.sel=name;
+    renderLeaderboard();renderPodium();renderPanel();
+    if(name){
+      const panel=document.getElementById('tw-panel');
+      if(panel)setTimeout(()=>panel.scrollIntoView({behavior:'smooth',block:'nearest'}),50);
+    }
+  }
+
+  function renderAll(){updateStats();renderLeaderboard();renderPodium();renderPanel();}
+  load();
+})();
+</script>
+</body>
+</html>
